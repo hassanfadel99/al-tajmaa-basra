@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>بوت المراقبة الأمنية والتوثيق | تجمع شباب الشريعة</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --bg-main: #070d1d;
+      --bg-elevated: #0f1932;
+      --card-bg: #132040;
+      --card-soft: rgba(19, 32, 64, 0.78);
+      --border: rgba(0, 180, 216, 0.24);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --cyan: #00b4d8;
+      --cyan-dark: #0077b6;
+      --cyan-glow: rgba(0, 180, 216, 0.26);
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    body.light-theme {
+      --bg-main: #eef6fc;
+      --bg-elevated: #ffffff;
+      --card-bg: #ffffff;
+      --card-soft: rgba(255, 255, 255, 0.94);
+      --border: rgba(0, 119, 182, 0.18);
+      --text-main: #0b132b;
+      --text-muted: #475569;
+      --cyan: #0077b6;
+      --cyan-dark: #023e8a;
+      --cyan-glow: rgba(0, 119, 182, 0.16);
+      --green: #059669;
+      --green-bg: rgba(16, 185, 129, 0.12);
+      --amber: #d97706;
+      --amber-bg: rgba(245, 158, 11, 0.12);
+      --red: #dc2626;
+      --red-bg: rgba(239, 68, 68, 0.1);
+      --shadow: 0 8px 22px rgba(11, 19, 43, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    html, body {
+      direction: rtl;
+      background: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 85% 0%, rgba(0, 180, 216, 0.14), transparent 42%),
+        radial-gradient(circle at 10% 100%, rgba(16, 185, 129, 0.09), transparent 42%);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ==================== Top Bar ==================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .bot-avatar-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--cyan), var(--cyan-dark));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px var(--cyan-glow);
+    }
+
+    .brand-text h1 {
+      font-family: 'Reem Kufi', 'Tajawal', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .topbar-btns {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .role-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 50px;
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .role-tag.dev {
+      background: var(--amber-bg);
+      color: var(--amber);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .circle-btn {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .circle-btn:active { transform: scale(0.92); }
+
+    /* ==================== Main Container & Cards ==================== */
+    .wrap {
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px;
+      box-shadow: var(--shadow);
+      animation: fadeUp 0.25s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==================== Gates (Splash & Phone Verify) ==================== */
+    .gate-center {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .gate-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      background: linear-gradient(135deg, var(--cyan), var(--cyan-dark));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      box-shadow: 0 8px 22px var(--cyan-glow);
+    }
+
+    .gate-icon.green {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-main {
+      width: 100%;
+      border: none;
+      border-radius: 13px;
+      padding: 13px 16px;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, var(--cyan), var(--cyan-dark));
+      box-shadow: 0 6px 18px var(--cyan-glow);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn-main.green {
+      background: linear-gradient(135deg, #10b981, #059669);
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-main:active { transform: scale(0.98); }
+
+    .btn-outline {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+    }
+
+    /* ==================== KPI Stats Grid ==================== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .kpi-box {
+      background: rgba(0, 0, 0, 0.18);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    body.light-theme .kpi-box { background: #f8fafc; }
+    .kpi-box:active { transform: scale(0.96); }
+
+    .kpi-box strong {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .kpi-box span {
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* ==================== Emergency Lock Banner ==================== */
+    .lock-bar {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    body.light-theme .lock-bar { background: #f8fafc; }
+
+    .lock-status-txt {
+      font-size: 0.82rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .lock-action-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* ==================== Command Tabs Bar ==================== */
+    .cmd-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 5px;
+    }
+
+    .cmd-tab {
+      border: none;
+      border-radius: 10px;
+      padding: 8px 4px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.73rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.2s ease;
+    }
+
+    .cmd-tab i { font-size: 0.95rem; }
+
+    .cmd-tab.active {
+      background: linear-gradient(135deg, var(--cyan), var(--cyan-dark));
+      color: #fff;
+      box-shadow: 0 3px 10px var(--cyan-glow);
+    }
+
+    /* ==================== User & Session Cards ==================== */
+    .section-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title-row h2 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .section-title-row h2 i { color: var(--cyan); }
+
+    .time-stamp {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      direction: ltr;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: rgba(0, 180, 216, 0.08);
+      color: var(--text-main);
+      border-radius: 50px;
+      padding: 5px 12px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: var(--cyan);
+      color: #fff;
+      border-color: var(--cyan);
+    }
+
+    .item-card {
+      background: rgba(0, 0, 0, 0.16);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    body.light-theme .item-card { background: #f8fafc; }
+    .item-card:last-child { margin-bottom: 0; }
+
+    .item-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .item-name {
+      font-size: 0.93rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .status-pill {
+      font-size: 0.71rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 50px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .pill-online { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .pill-idle { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .pill-banned { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.35); }
+    .pill-dev { background: rgba(0, 180, 216, 0.16); color: var(--cyan); border: 1px solid rgba(0, 180, 216, 0.35); }
+
+    .copy-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0;
+    }
+
+    .copy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 0.77rem;
+      font-weight: 800;
+      direction: ltr;
+      cursor: pointer;
+    }
+
+    .copy-badge.phone {
+      background: var(--green-bg);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .copy-badge.uid {
+      background: rgba(0, 180, 216, 0.12);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 180, 216, 0.32);
+    }
+
+    .meta-row {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .map-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--cyan);
+      font-weight: 800;
+      text-decoration: none;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(0, 180, 216, 0.12);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.2);
+    }
+
+    .act-btn {
+      flex: 1;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.77rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .act-kick { background: var(--amber-bg); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.4); }
+    .act-ban { background: var(--red-bg); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.4); }
+    .act-unban { background: var(--green-bg); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.4); }
+
+    /* ==================== Inputs ==================== */
+    .field-input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    body.light-theme .field-input { background: #f8fafc; }
+    .field-input:focus { border-color: var(--cyan); }
+
+    /* ==================== My ID / Profile Card ==================== */
+    .profile-banner {
+      background: linear-gradient(135deg, #0b1938 0%, #132d5e 100%);
+      border: 1.5px solid rgba(0, 180, 216, 0.4);
+      border-radius: 18px;
+      padding: 18px;
+      color: #fff;
+      text-align: center;
+    }
+
+    .profile-pic {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      border: 2.5px solid #00b4d8;
+      background: linear-gradient(135deg, #00b4d8, #0077b6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .profile-pic img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .info-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .info-pill {
+      background: rgba(0, 0, 0, 0.16);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.84rem;
+    }
+
+    body.light-theme .info-pill { background: #f8fafc; }
+    .info-pill span:first-child { color: var(--text-muted); font-weight: 700; }
+    .info-pill span:last-child { font-weight: 800; }
+
+    /* ==================== Spinner & Toast ==================== */
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid rgba(0, 180, 216, 0.25);
+      border-top-color: var(--cyan);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 14px auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed;
+      top: calc(64px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 200;
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1.5px solid var(--cyan);
+      border-radius: 50px;
+      padding: 8px 18px;
+      font-size: 0.81rem;
+      font-weight: 800;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. شاشة التحقق من هوية تيليجرام ==================== -->
+  <div id="splashGate" class="gate-center">
+    <div class="gate-card">
+      <div class="gate-icon"><i class="fa-solid fa-shield-halved"></i></div>
+      <h2 style="font-family: 'Reem Kufi', sans-serif; font-size: 1.25rem; margin-bottom: 4px;">بوت المراقبة الأمنية والتوثيق</h2>
+      <p style="font-size: 0.82rem; color: var(--cyan); font-weight: 700; margin-bottom: 12px;">تجمع شباب الشريعة - مديرية البصرة</p>
+      <div class="spinner" id="splashSpinner"></div>
+      <p id="splashStatus" style="font-size: 0.83rem; color: var(--text-muted); line-height: 1.6;">جاري التحقق من حسابك عبر تيليجرام...</p>
+      <div id="openInTgBox" class="hidden" style="margin-top: 15px;">
+        <a href="https://t.me/login_tajmaa_bot" class="btn-main"><i class="fa-brands fa-telegram"></i> افتح التطبيق من داخل البوت</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. شاشة توثيق رقم الهاتف الإلزامي (/start) ==================== -->
+  <div id="phoneGate" class="gate-center hidden">
+    <div class="gate-card">
+      <div class="gate-icon green"><i class="fa-solid fa-phone-volume"></i></div>
+      <h2 style="font-size: 1.2rem; font-weight: 900; margin-bottom: 6px;">توثيق رقم الهاتف إلزامي</h2>
+      <p style="font-size: 0.83rem; color: var(--text-muted); line-height: 1.65; margin-bottom: 16px;">
+        مرحباً <strong id="pvName" style="color: var(--cyan);">-</strong>، لإكمال التوثيق الأمني ومنع الحسابات الوهمية، يجب مشاركة <strong>رقم هاتفك الحقيقي</strong> المربوط بحساب تيليجرام.
+      </p>
+      <button type="button" class="btn-main green" onclick="sharePhoneNative()">
+        <i class="fa-solid fa-mobile-screen-button"></i>
+        <span>مشاركة رقم هاتفي لتفعيل الدخول</span>
+      </button>
+      <button type="button" class="btn-outline" style="margin-top: 10px;" onclick="checkPhoneNow(true)">
+        <i class="fa-solid fa-rotate"></i> تحقّق الآن بعد المشاركة
+      </button>
+      <p id="pvHint" style="font-size: 0.77rem; color: var(--amber); font-weight: 700; margin-top: 12px;">⏳ بانتظار موافقتك على مشاركة الرقم...</p>
+    </div>
+  </div>
+
+  <!-- ==================== 3. واجهة البوت الرئيسية ==================== -->
+  <div id="botApp" class="hidden">
+    <!-- الشريط العلوي -->
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="bot-avatar-badge"><i class="fa-solid fa-robot"></i></div>
+        <div class="brand-text">
+          <h1>بوت الحماية والمراقبة</h1>
+          <span>@login_tajmaa_bot</span>
+        </div>
+      </div>
+      <div class="topbar-btns">
+        <span id="roleBadge" class="role-tag">✅ موثّق</span>
+        <button type="button" id="topRefreshBtn" class="circle-btn hidden" onclick="refreshAdminData(true)" title="تحديث البيانات">
+          <i class="fa-solid fa-rotate"></i>
+        </button>
+        <button type="button" class="circle-btn" onclick="toggleTheme()" title="تبديل المظهر">
+          <i id="themeIcon" class="fa-solid fa-sun"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="wrap">
+
+      <!-- ==================== واجهة المطور (جميع أوامر وخدمات البوت) ==================== -->
+      <div id="adminWorkspace" class="hidden" style="display: flex; flex-direction: column; gap: 12px;">
+
+        <!-- ملخص الحالة الحية + قفل الطوارئ -->
+        <div class="card">
+          <div class="kpi-grid">
+            <div class="kpi-box" onclick="selectCmdTab('sessions')">
+              <strong id="kpiOnline" style="color: var(--green);">0</strong>
+              <span>🟢 متصل الآن</span>
+            </div>
+            <div class="kpi-box" onclick="selectCmdTab('sessions')">
+              <strong id="kpiSessions" style="color: var(--cyan);">0</strong>
+              <span>📡 الجلسات</span>
+            </div>
+            <div class="kpi-box" onclick="selectCmdTab('users')">
+              <strong id="kpiUsers" style="color: var(--text-main);">0</strong>
+              <span>👥 المسجلون</span>
+            </div>
+            <div class="kpi-box" onclick="selectCmdTab('banned')">
+              <strong id="kpiBanned" style="color: var(--red);">0</strong>
+              <span>🚫 المحظورون</span>
+            </div>
+          </div>
+
+          <div class="lock-bar">
+            <div id="lockStatusLabel" class="lock-status-txt">
+              <i class="fa-solid fa-lock-open" style="color: var(--green);"></i>
+              <span>البوابة مفتوحة وتعمل</span>
+            </div>
+            <button type="button" id="lockToggleBtn" class="lock-action-btn act-ban" onclick="togglePortalLock()">
+              🔒 قفل البوابة
+            </button>
+          </div>
+        </div>
+
+        <!-- شريط أوامر البوت الخمسة -->
+        <div class="cmd-tabs">
+          <button type="button" class="cmd-tab active" data-cmd="sessions" onclick="selectCmdTab('sessions')">
+            <i class="fa-solid fa-signal"></i>
+            <span>الجلسات</span>
+          </button>
+          <button type="button" class="cmd-tab" data-cmd="users" onclick="selectCmdTab('users')">
+            <i class="fa-solid fa-users"></i>
+            <span>المسجلون</span>
+          </button>
+          <button type="button" class="cmd-tab" data-cmd="find" onclick="selectCmdTab('find')">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <span>بحث</span>
+          </button>
+          <button type="button" class="cmd-tab" data-cmd="banned" onclick="selectCmdTab('banned')">
+            <i class="fa-solid fa-ban"></i>
+            <span>المحظورون</span>
+          </button>
+          <button type="button" class="cmd-tab" data-cmd="myid" onclick="selectCmdTab('myid')">
+            <i class="fa-solid fa-id-badge"></i>
+            <span>معرّفي</span>
+          </button>
+        </div>
+
+        <!-- 1) قسم الجلسات الحالية (/sessions) -->
+        <section id="paneSessions" class="card">
+          <div class="section-title-row">
+            <h2><i class="fa-solid fa-satellite-dish"></i> الجلسات الحالية والمتصلون الآن</h2>
+            <span id="serverClock" class="time-stamp">--:--:--</span>
+          </div>
+          <div id="sessionsContainer"><div class="spinner"></div></div>
+        </section>
+
+        <!-- 2) قسم المسجلين بالموقع (/users) -->
+        <section id="paneUsers" class="card hidden">
+          <div class="section-title-row">
+            <h2><i class="fa-solid fa-address-book"></i> جميع المسجلين بالموقع</h2>
+            <span id="usersTotalLabel" class="time-stamp">0 مستخدم</span>
+          </div>
+          <div class="filter-row">
+            <button type="button" class="chip-btn active" onclick="setUsersFilter('all', this)">الكل</button>
+            <button type="button" class="chip-btn" onclick="setUsersFilter('online', this)">🟢 متصل الآن</button>
+            <button type="button" class="chip-btn" onclick="setUsersFilter('phone', this)">📞 موثّق الهاتف</button>
+            <button type="button" class="chip-btn" onclick="setUsersFilter('banned', this)">🚫 محظور</button>
+          </div>
+          <div id="usersContainer"></div>
+        </section>
+
+        <!-- 3) قسم البحث السريع (/find) + التحكم المباشر بالـ ID -->
+        <section id="paneFind" class="card hidden">
+          <div class="section-title-row">
+            <h2><i class="fa-solid fa-magnifying-glass"></i> بحث برقم الهاتف أو الاسم أو ID</h2>
+          </div>
+          <input type="text" id="findQueryInput" class="field-input" placeholder="اكتب رقم الهاتف (077...) أو الاسم أو ID..." oninput="renderFindResults()" />
+          <div id="findResultsContainer" style="margin-top: 10px;"></div>
+
+          <div style="margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border);">
+            <p style="font-size: 0.78rem; color: var(--text-muted); font-weight: 700; margin-bottom: 8px;">⚡ تنفيذ أمر مباشر برقم المعرّف (ID):</p>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" id="directTargetIdInput" class="field-input" style="direction: ltr; text-align: center;" placeholder="أدخل ID المستخدم..." />
+              <button type="button" class="act-btn act-kick" style="flex: 0 0 auto; padding: 0 12px;" onclick="execDirectIdCommand('kick')">↪ طرد</button>
+              <button type="button" class="act-btn act-ban" style="flex: 0 0 auto; padding: 0 12px;" onclick="execDirectIdCommand('ban')">🚫 حظر</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4) قسم المحظورين (/banned & /unban) -->
+        <section id="paneBanned" class="card hidden">
+          <div class="section-title-row">
+            <h2><i class="fa-solid fa-user-slash"></i> قائمة الحسابات المحظورة</h2>
+            <span id="bannedTotalLabel" class="time-stamp">0 محظور</span>
+          </div>
+          <div id="bannedContainer"></div>
+        </section>
+
+        <!-- 5) قسم معرّفي (/myid) للمطور -->
+        <section id="paneAdminMyId" class="card hidden">
+          <div id="adminMyIdCard"></div>
+        </section>
+
+      </div>
+
+      <!-- ==================== واجهة المستخدم العادي (/start و /myid فقط) ==================== -->
+      <div id="memberWorkspace" class="hidden">
+        <div class="card">
+          <div id="memberMyIdCard"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <div id="toastBox" class="toast hidden"></div>
+
+  <script>
+    const TELEGRAM_AUTH_GAS_URL = "https://script.google.com/macros/s/AKfycbyA3Az1PTayC7E2fTP1LgiZGIqkN4bn8tVFrE96FibULvRAHZhji0gUbwaG80KYyGk/exec";
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+    const state = {
+      initData: "",
+      user: null,
+      role: "member",
+      portalLocked: false,
+      pendingToken: "",
+      phonePollTimer: null,
+      sessionTimer: null,
+      dashboard: null,
+      usersFilter: "all"
+    };
+
+    const $ = id => document.getElementById(id);
+    const show = id => $(id)?.classList.remove("hidden");
+    const hide = id => $(id)?.classList.add("hidden");
+
+    function haptic(type = "light") {
+      try {
+        if (!tg || !tg.HapticFeedback) return;
+        if (["success", "warning", "error"].includes(type)) tg.HapticFeedback.notificationOccurred(type);
+        else tg.HapticFeedback.impactOccurred(type);
+      } catch {}
+    }
+
+    function showToast(msg) {
+      const box = $("toastBox");
+      if (!box) return;
+      box.innerText = msg;
+      show("toastBox");
+      clearTimeout(window._tTimer);
+      window._tTimer = setTimeout(() => hide("toastBox"), 2800);
+    }
+
+    function copyText(val, label = "تم النسخ") {
+      if (!val || String(val).includes("غير")) return;
+      haptic("light");
+      navigator.clipboard?.writeText(String(val))
+        .then(() => showToast(`${label}: ${val} 📋`))
+        .catch(() => showToast("تعذر النسخ"));
+    }
+
+    function applyTheme(isLight) {
+      document.body.classList.toggle("light-theme", isLight);
+      const ic = $("themeIcon");
+      if (ic) ic.className = isLight ? "fa-solid fa-moon" : "fa-solid fa-sun";
+      try {
+        if (tg) {
+          tg.setHeaderColor(isLight ? "#ffffff" : "#0f1932");
+          tg.setBackgroundColor(isLight ? "#eef6fc" : "#070d1d");
+        }
+      } catch {}
+    }
+
+    function toggleTheme() {
+      haptic("light");
+      applyTheme(!document.body.classList.contains("light-theme"));
+    }
+
+    // ==================== 1. التحقق التشفيري من تيليجرام ====================
+    async function getQuickIpMeta() {
+      try {
+        const ctrl = new AbortController();
+        setTimeout(() => ctrl.abort(), 2200);
+        const r = await fetch("https://ipwho.is/", { signal: ctrl.signal });
+        const d = await r.json();
+        if (d && d.ip) {
+          return {
+            ip: d.ip || "",
+            ipCountry: d.country || "",
+            ipCity: [d.city, d.region].filter(Boolean).join(" / "),
+            ipIsp: (d.connection && (d.connection.isp || d.connection.org)) || ""
+          };
+        }
+      } catch {}
+      return {};
+    }
+
+    async function bootBotMiniApp() {
+      if (tg) {
+        try {
+          tg.ready();
+          tg.expand();
+          applyTheme(tg.colorScheme === "light");
+        } catch {}
+      }
+
+      const initData = tg && tg.initData ? String(tg.initData).trim() : "";
+      if (!initData) {
+        hide("splashSpinner");
+        $("splashStatus").innerText = "⚠️ افتح هذا التطبيق من داخل بوت @login_tajmaa_bot في تيليجرام.";
+        show("openInTgBox");
+        return;
+      }
+
+      state.initData = initData;
+
+      try {
+        const geo = await getQuickIpMeta();
+        const res = await fetch(TELEGRAM_AUTH_GAS_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "miniAppInit",
+            initData: state.initData,
+            geo: geo,
+            meta: { userAgent: navigator.userAgent || "" }
+          })
+        });
+
+        const data = await res.json();
+        if (!data.success) {
+          hide("splashSpinner");
+          $("splashStatus").innerText = data.error || "⚠️ تعذر التحقق من حسابك.";
+          $("splashStatus").style.color = "var(--red)";
+          haptic("error");
+          return;
+        }
+
+        state.role = data.role || "member";
+        state.portalLocked = Boolean(data.portalLocked);
+
+        if (data.needsPhoneVerification) {
+          state.pendingToken = data.pendingToken || "";
+          state.user = data.userPreview || {};
+          $("pvName").innerText = state.user.full_name || "مستخدم تيليجرام";
+          hide("splashGate");
+          show("phoneGate");
+          startPhonePoll();
+          return;
+        }
+
+        openBotWorkspace(data.user, state.role, state.portalLocked);
+      } catch {
+        hide("splashSpinner");
+        $("splashStatus").innerText = "⚠️ خطأ في الاتصال بالخادم، تحقق من الإنترنت وأعد المحاولة.";
+        $("splashStatus").style.color = "var(--red)";
+      }
+    }
+
+    // ==================== 2. توثيق رقم الهاتف الإلزامي ====================
+    function sharePhoneNative() {
+      haptic("medium");
+      if (tg && typeof tg.requestContact === "function") {
+        tg.requestContact(ok => {
+          if (ok) {
+            $("pvHint").innerText = "✅ تم إرسال رقمك! جاري تفعيل الحساب...";
+            $("pvHint").style.color = "var(--green)";
+            setTimeout(() => checkPhoneNow(true), 1100);
+          } else {
+            $("pvHint").innerText = "⚠️ لم تتم مشاركة الرقم. يجب الموافقة للمتابعة.";
+            $("pvHint").style.color = "var(--red)";
+          }
+        });
+      } else {
+        showToast("اضغط زر مشاركة رقم الهاتف في محادثة البوت 📱");
+      }
+    }
+
+    async function checkPhoneNow(manual = false) {
+      if (!state.user || !state.user.id) return;
+      try {
+        const url = `${TELEGRAM_AUTH_GAS_URL}?action=checkPhoneStatus&userId=${encodeURIComponent(state.user.id)}&pendingToken=${encodeURIComponent(state.pendingToken)}&t=${Date.now()}`;
+        const res = await fetch(url, { redirect: "follow", cache: "no-store" });
+        const data = await res.json();
+        if (data && data.verified && data.user && data.user.session_token) {
+          clearInterval(state.phonePollTimer);
+          haptic("success");
+          openBotWorkspace(data.user, state.role, state.portalLocked);
+        } else if (manual) {
+          showToast("⏳ لم يصل توثيق الرقم بعد.");
+        }
+      } catch {}
+    }
+
+    function startPhonePoll() {
+      clearInterval(state.phonePollTimer);
+      state.phonePollTimer = setInterval(() => checkPhoneNow(false), 2600);
+    }
+
+    // ==================== 3. تشغيل مساحة عمل البوت حسب الصلاحية ====================
+    function openBotWorkspace(user, role, portalLocked) {
+      state.user = user;
+      state.role = role || "member";
+      state.portalLocked = Boolean(portalLocked);
+
+      hide("splashGate");
+      hide("phoneGate");
+      show("botApp");
+
+      const badge = $("roleBadge");
+      if (state.role === "admin") {
+        badge.innerText = "🛡️ مطوّر";
+        badge.classList.add("dev");
+        show("topRefreshBtn");
+        show("adminWorkspace");
+        hide("memberWorkspace");
+        renderMyIdCard("adminMyIdCard", true);
+        updateLockUI();
+        refreshAdminData(false);
+      } else {
+        badge.innerText = "✅ موثّق";
+        badge.classList.remove("dev");
+        hide("topRefreshBtn");
+        hide("adminWorkspace");
+        show("memberWorkspace");
+        renderMyIdCard("memberMyIdCard", false);
+      }
+
+      startSessionGuardian();
+    }
+
+    function renderMyIdCard(containerId, isDev) {
+      const box = $(containerId);
+      const u = state.user || {};
+      if (!box || !u.id) return;
+
+      const fullName = u.full_name || "مستخدم تيليجرام";
+      const avatarHtml = u.photo_url
+        ? `<img src="${u.photo_url}" alt="${fullName}" onerror="this.parentElement.innerText='${fullName.charAt(0)}'" />`
+        : (fullName.charAt(0) || "👤");
+
+      const uname = u.username ? ("@" + String(u.username).replace(/^@/, "")) : "لا يوجد";
+      const phone = u.phone || "غير موثّق";
+
+      box.innerHTML = `
+        <div class="profile-banner">
+          <div class="profile-pic">${avatarHtml}</div>
+          <h3 style="font-size: 1.08rem; font-weight: 900;">${fullName}</h3>
+          <span style="display:inline-block;margin-top:4px;font-size:0.75rem;font-weight:800;color:#34d399;">
+            ${isDev ? "🛡️ حساب مطوّر النظام — صلاحيات كاملة" : "✅ حسابك موثّق ومفعّل في البوت"}
+          </span>
+        </div>
+
+        <div class="info-list">
+          <div class="info-pill">
+            <span>🆔 معرّف تيليجرام (ID)</span>
+            <span dir="ltr" style="color:var(--cyan);cursor:pointer;" onclick="copyText('${u.id}', 'تم نسخ المعرّف')">${u.id} 📋</span>
+          </div>
+          <div class="info-pill">
+            <span>📞 رقم الهاتف الموثّق</span>
+            <span dir="ltr" style="color:var(--green);cursor:pointer;" onclick="copyText('${phone}', 'تم نسخ الرقم')">${phone} 📋</span>
+          </div>
+          <div class="info-pill">
+            <span>🔗 المعرّف (Username)</span>
+            <span dir="ltr">${uname}</span>
+          </div>
+          <div class="info-pill">
+            <span>🕒 وقت التوثيق</span>
+            <span dir="ltr">${u.login_time || "-"}</span>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px;">
+          <button type="button" class="btn-outline" onclick="copyText('${u.id}', 'تم نسخ الـ ID')">
+            <i class="fa-solid fa-copy"></i> نسخ الـ ID
+          </button>
+          <button type="button" class="btn-main" style="padding: 10px; font-size: 0.84rem;" onclick="sendMyIdToChat()">
+            <i class="fa-brands fa-telegram"></i> إرسال لبوتي
+          </button>
+        </div>
+      `;
+    }
+
+    async function sendMyIdToChat() {
+      haptic("medium");
+      const u = state.user;
+      if (!u) return;
+      const msg =
+        `🆔 بيانات توثيقك في البوت\n` +
+        `━━━━━━━━━━━━━━━━━━\n` +
+        `👤 الاسم: ${u.full_name}\n` +
+        `🆔 المعرّف (ID): ${u.id}\n` +
+        `📞 رقم الهاتف الموثّق: ${u.phone || "-"}\n` +
+        `🕒 الوقت: ${u.login_time || "-"}`;
+
+      try {
+        const res = await fetch(TELEGRAM_AUTH_GAS_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "miniAppSendToSelf",
+            initData: state.initData,
+            text: msg
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          haptic("success");
+          showToast("✅ تم إرسال بياناتك إلى محادثة البوت");
+        } else {
+          showToast(data.error || "⚠️ تعذر الإرسال");
+        }
+      } catch {
+        showToast("⚠️ خطأ في الاتصال");
+      }
+    }
+
+    function startSessionGuardian() {
+      clearInterval(state.sessionTimer);
+      state.sessionTimer = setInterval(async () => {
+        if (document.hidden || !state.user?.id || !state.user?.session_token) return;
+        try {
+          const url = `${TELEGRAM_AUTH_GAS_URL}?action=checkSession&userId=${encodeURIComponent(state.user.id)}&token=${encodeURIComponent(state.user.session_token)}&t=${Date.now()}`;
+          const res = await fetch(url, { redirect: "follow", cache: "no-store" });
+          const data = await res.json();
+          if (data && data.valid === false) {
+            clearInterval(state.sessionTimer);
+            haptic("error");
+            hide("botApp");
+            show("splashGate");
+            hide("splashSpinner");
+            $("splashStatus").innerText = data.message || "↪ تم إنهاء جلستك من قبل الإدارة.";
+            $("splashStatus").style.color = "var(--red)";
+          }
+        } catch {}
+      }, 6000);
+    }
+
+    // ==================== 4. أوامر لوحة تحكم المطور في البوت ====================
+    function selectCmdTab(cmd) {
+      haptic("light");
+      document.querySelectorAll(".cmd-tab").forEach(t => {
+        t.classList.toggle("active", t.getAttribute("data-cmd") === cmd);
+      });
+      ["paneSessions", "paneUsers", "paneFind", "paneBanned", "paneAdminMyId"].forEach(hide);
+
+      if (cmd === "sessions") show("paneSessions");
+      else if (cmd === "users") show("paneUsers");
+      else if (cmd === "find") {
+        show("paneFind");
+        renderFindResults();
+      } else if (cmd === "banned") show("paneBanned");
+      else if (cmd === "myid") show("paneAdminMyId");
+    }
+
+    function updateLockUI() {
+      const lbl = $("lockStatusLabel");
+      const btn = $("lockToggleBtn");
+      if (!lbl || !btn) return;
+
+      if (state.portalLocked) {
+        lbl.innerHTML = `<i class="fa-solid fa-lock" style="color: var(--red);"></i><span style="color: var(--red);">البوابة مقفلة للطوارئ</span>`;
+        btn.className = "lock-action-btn act-unban";
+        btn.innerText = "🔓 فتح البوابة";
+      } else {
+        lbl.innerHTML = `<i class="fa-solid fa-lock-open" style="color: var(--green);"></i><span>البوابة مفتوحة وتعمل</span>`;
+        btn.className = "lock-action-btn act-ban";
+        btn.innerText = "🔒 قفل البوابة";
+      }
+    }
+
+    async function refreshAdminData(notify = false) {
+      if (state.role !== "admin") return;
+      try {
+        const res = await fetch(TELEGRAM_AUTH_GAS_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "miniAppAdminDashboard",
+            initData: state.initData
+          })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          showToast(data.error || "⚠️ تعذر جلب البيانات");
+          return;
+        }
+
+        state.dashboard = data;
+        state.portalLocked = Boolean(data.portalLocked);
+        updateLockUI();
+
+        $("kpiOnline").innerText = data.stats?.onlineNow ?? 0;
+        $("kpiSessions").innerText = data.stats?.activeSessions ?? 0;
+        $("kpiUsers").innerText = data.stats?.totalUsers ?? 0;
+        $("kpiBanned").innerText = data.stats?.bannedCount ?? 0;
+        if ($("serverClock")) $("serverClock").innerText = data.serverTime || "";
+
+        renderSessionsView();
+        renderUsersView();
+        renderBannedView();
+        if (!$("paneFind")?.classList.contains("hidden")) renderFindResults();
+
+        if (notify) {
+          haptic("success");
+          showToast("✅ تم تحديث جميع بيانات البوت");
+        }
+      } catch {
+        showToast("⚠️ خطأ في الاتصال بالسيرفر");
+      }
+    }
+
+    function buildMapLinkIfCoords(locText) {
+      const m = String(locText || "").match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+      if (!m) return "";
+      return `<a href="https://www.google.com/maps?q=${m[1]},${m[2]}" target="_blank" class="map-link"><i class="fa-solid fa-map-location-dot"></i> الخريطة</a>`;
+    }
+
+    function renderSessionsView() {
+      const box = $("sessionsContainer");
+      const sessions = state.dashboard?.sessions || [];
+      if (!sessions.length) {
+        box.innerHTML = `<p style="text-align:center;color:var(--text-muted);font-size:0.84rem;padding:18px;">لا توجد جلسات نشطة حالياً.</p>`;
+        return;
+      }
+
+      box.innerHTML = sessions.map(s => {
+        const isSelf = String(s.userId) === String(state.user?.id);
+        const pill = s.isOnlineNow
+          ? `<span class="status-pill pill-online">🟢 متصل الآن (${s.lastSeenAgoSec}ث)</span>`
+          : `<span class="status-pill pill-idle">🟡 بالخلفية</span>`;
+        const mapBtn = buildMapLinkIfCoords(s.location);
+
+        const actions = isSelf ? "" : `
+          <div class="action-row">
+            <button type="button" class="act-btn act-kick" onclick="runAdminCmd('kick', '${s.userId}', '${s.token}')">
+              <i class="fa-solid fa-right-from-bracket"></i> طرد الجلسة
+            </button>
+            <button type="button" class="act-btn act-ban" onclick="runAdminCmd('ban', '${s.userId}', '${s.token}')">
+              <i class="fa-solid fa-ban"></i> طرد وحظر
+            </button>
+          </div>`;
+
+        return `
+          <div class="item-card">
+            <div class="item-head">
+              <span class="item-name">${s.name} ${isSelf ? '<span class="status-pill pill-dev">مطوّر</span>' : ''}</span>
+              ${pill}
+            </div>
+            <div class="copy-badges">
+              <span class="copy-badge phone" onclick="copyText('${s.phone}', 'تم نسخ الهاتف')"><i class="fa-solid fa-phone"></i> ${s.phone || "غير موثّق"}</span>
+              <span class="copy-badge uid" onclick="copyText('${s.userId}', 'تم نسخ الـ ID')"><i class="fa-solid fa-fingerprint"></i> ${s.userId}</span>
+            </div>
+            <div class="meta-row"><span>🔗 ${s.username}</span> • <span>📱 ${s.device}</span></div>
+            <div class="meta-row"><span>📍 ${s.location}</span> ${mapBtn}</div>
+            <div class="meta-row"><span>🌐 IP: <span dir="ltr">${s.ip || "-"}</span></span> • <span>🕒 <span dir="ltr">${s.loginTime}</span></span></div>
+            ${actions}
+          </div>`;
+      }).join("");
+    }
+
+    function setUsersFilter(filter, btnEl) {
+      haptic("light");
+      state.usersFilter = filter;
+      document.querySelectorAll("#paneUsers .chip-btn").forEach(c => c.classList.remove("active"));
+      btnEl?.classList.add("active");
+      renderUsersView();
+    }
+
+    function renderUsersView() {
+      const box = $("usersContainer");
+      const allUsers = state.dashboard?.users || [];
+      const list = allUsers.filter(u => {
+        if (state.usersFilter === "online") return u.isOnline && !u.isBanned;
+        if (state.usersFilter === "phone") return u.hasPhone;
+        if (state.usersFilter === "banned") return u.isBanned;
+        return true;
+      });
+
+      if ($("usersTotalLabel")) $("usersTotalLabel").innerText = `${list.length} من ${allUsers.length}`;
+
+      if (!list.length) {
+        box.innerHTML = `<p style="text-align:center;color:var(--text-muted);font-size:0.84rem;padding:18px;">لا يوجد مسجلون ضمن هذا التصنيف.</p>`;
+        return;
+      }
+
+      box.innerHTML = list.map(u => renderUserCardHtml(u)).join("");
+    }
+
+    function renderUserCardHtml(u) {
+      let statusHtml = `<span class="status-pill pill-dev">✅ مسجّل</span>`;
+      if (u.isBanned) statusHtml = `<span class="status-pill pill-banned">🚫 محظور</span>`;
+      else if (u.isOnline) statusHtml = `<span class="status-pill pill-online">🟢 متصل الآن</span>`;
+      else if (u.isAdmin) statusHtml = `<span class="status-pill pill-dev">🛡️ مطوّر</span>`;
+
+      let actions = "";
+      if (!u.isAdmin) {
+        if (u.isBanned) {
+          actions = `
+            <div class="action-row">
+              <button type="button" class="act-btn act-unban" onclick="runAdminCmd('unban', '${u.id}', '')">
+                <i class="fa-solid fa-circle-check"></i> فك الحظر عن الحساب
+              </button>
+            </div>`;
+        } else {
+          actions = `
+            <div class="action-row">
+              <button type="button" class="act-btn act-kick" onclick="runAdminCmd('kick', '${u.id}', '')">
+                <i class="fa-solid fa-right-from-bracket"></i> طرد
+              </button>
+              <button type="button" class="act-btn act-ban" onclick="runAdminCmd('ban', '${u.id}', '')">
+                <i class="fa-solid fa-ban"></i> حظر
+              </button>
+            </div>`;
+        }
+      }
+
+      return `
+        <div class="item-card">
+          <div class="item-head">
+            <span class="item-name">${u.name}</span>
+            ${statusHtml}
+          </div>
+          <div class="copy-badges">
+            <span class="copy-badge phone" onclick="copyText('${u.phone}', 'تم نسخ الهاتف')"><i class="fa-solid fa-phone"></i> ${u.phone}</span>
+            <span class="copy-badge uid" onclick="copyText('${u.id}', 'تم نسخ الـ ID')"><i class="fa-solid fa-fingerprint"></i> ${u.id}</span>
+          </div>
+          <div class="meta-row"><span>🔗 ${u.username}</span> • <span>🔢 الدخول: ${u.loginCount} مرة</span></div>
+          <div class="meta-row"><span>📱 ${u.lastDevice}</span> • <span>📍 ${u.lastLocation}</span></div>
+          <div class="meta-row"><span>🕒 آخر دخول: <span dir="ltr">${u.lastLogin}</span></span></div>
+          ${actions}
+        </div>`;
+    }
+
+    function renderFindResults() {
+      const box = $("findResultsContainer");
+      const rawQ = ($("findQueryInput")?.value || "").trim().toLowerCase();
+      const users = state.dashboard?.users || [];
+
+      if (!rawQ) {
+        box.innerHTML = `<p style="text-align:center;color:var(--text-muted);font-size:0.8rem;padding:10px;">اكتب أي جزء من رقم الهاتف أو الاسم أو الـ ID للبحث الفوري.</p>`;
+        return;
+      }
+
+      const qDigits = rawQ.replace(/[^\d]/g, "");
+      const matches = users.filter(u => {
+        const pDigits = String(u.phone || "").replace(/[^\d]/g, "");
+        return (qDigits.length >= 3 && pDigits.includes(qDigits)) ||
+               String(u.name || "").toLowerCase().includes(rawQ) ||
+               String(u.id || "").includes(rawQ) ||
+               String(u.username || "").toLowerCase().includes(rawQ);
+      });
+
+      if (!matches.length) {
+        box.innerHTML = `<p style="text-align:center;color:var(--amber);font-size:0.82rem;padding:12px;">لا توجد نتائج مطابقة لـ "${rawQ}"</p>`;
+        return;
+      }
+
+      box.innerHTML = matches.map(u => renderUserCardHtml(u)).join("");
+    }
+
+    function renderBannedView() {
+      const box = $("bannedContainer");
+      const banned = state.dashboard?.banned || [];
+      if ($("bannedTotalLabel")) $("bannedTotalLabel").innerText = `${banned.length} محظور`;
+
+      if (!banned.length) {
+        box.innerHTML = `<p style="text-align:center;color:var(--green);font-size:0.85rem;font-weight:700;padding:18px;">✅ لا يوجد أي حساب محظور حالياً.</p>`;
+        return;
+      }
+
+      box.innerHTML = banned.map(b => `
+        <div class="item-card">
+          <div class="item-head">
+            <span class="item-name">${b.name || "مستخدم"}</span>
+            <span class="status-pill pill-banned">🚫 محظور</span>
+          </div>
+          <div class="copy-badges">
+            ${b.phone ? `<span class="copy-badge phone" onclick="copyText('${b.phone}', 'تم نسخ الهاتف')"><i class="fa-solid fa-phone"></i> ${b.phone}</span>` : ""}
+            <span class="copy-badge uid" onclick="copyText('${b.id}', 'تم نسخ الـ ID')"><i class="fa-solid fa-fingerprint"></i> ${b.id}</span>
+          </div>
+          <div class="action-row">
+            <button type="button" class="act-btn act-unban" onclick="runAdminCmd('unban', '${b.id}', '')">
+              <i class="fa-solid fa-circle-check"></i> فك الحظر الآن
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function runAdminCmd(subAction, targetId, targetToken) {
+      haptic("medium");
+      try {
+        const res = await fetch(TELEGRAM_AUTH_GAS_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "miniAppAdminAction",
+            initData: state.initData,
+            subAction: subAction,
+            targetId: targetId,
+            targetToken: targetToken
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          haptic("success");
+          showToast(data.message);
+          refreshAdminData(false);
+        } else {
+          haptic("error");
+          showToast(data.error || "⚠️ تعذر تنفيذ الأمر");
+        }
+      } catch {
+        showToast("⚠️ خطأ في الاتصال بالسيرفر");
+      }
+    }
+
+    function execDirectIdCommand(subAction) {
+      const targetId = ($("directTargetIdInput")?.value || "").trim();
+      if (!/^\d+$/.test(targetId)) {
+        return showToast("⚠️ أدخل رقم معرّف (ID) صحيح بالأرقام فقط");
+      }
+      $("directTargetIdInput").value = "";
+      runAdminCmd(subAction, targetId, "");
+    }
+
+    async function togglePortalLock() {
+      haptic("medium");
+      try {
+        const res = await fetch(TELEGRAM_AUTH_GAS_URL, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "miniAppAdminAction",
+            initData: state.initData,
+            subAction: "toggleLock"
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          state.portalLocked = Boolean(data.portalLocked);
+          updateLockUI();
+          haptic("success");
+          showToast(data.message);
+        }
+      } catch {
+        showToast("⚠️ تعذر تغيير حالة القفل");
+      }
+    }
+
+    bootBotMiniApp();
+  </script>
+</body>
+</html>
